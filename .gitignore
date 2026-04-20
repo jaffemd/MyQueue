@@ -1,0 +1,38 @@
+# Environment variables — never commit these
+.env
+.env.local
+.env.*.local
+
+# Sensitive key files
+keys/
+
+# Claude Code tooling — project-specific, not source code
+.mcp.json
+.agents/
+skills-lock.json
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.vite/
+
+# pnpm
+.pnpm-store/
+
+# Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
