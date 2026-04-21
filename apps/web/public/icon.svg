@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0d0d14"/>
+  <!-- Queue lines -->
+  <rect x="120" y="156" width="272" height="36" rx="18" fill="oklch(72% 0.18 65)"/>
+  <rect x="120" y="238" width="200" height="36" rx="18" fill="rgba(240,240,245,0.35)"/>
+  <rect x="120" y="320" width="232" height="36" rx="18" fill="rgba(240,240,245,0.35)"/>
+  <!-- Play circle -->
+  <circle cx="390" cy="338" r="72" fill="oklch(72% 0.18 65)"/>
+  <polygon points="374,310 374,366 422,338" fill="#0d0d14"/>
+</svg>

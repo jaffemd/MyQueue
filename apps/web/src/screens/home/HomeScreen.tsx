@@ -1,11 +1,15 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useWatchlistContext } from '../../hooks/WatchlistContext'
 import { useOnDeck } from '../../hooks/useOnDeck'
 import { useQuickMark } from '../../hooks/useQuickMark'
+import { useFeed } from '../../hooks/useFeed'
 import { MarkEpisodeSheet } from '../../components/MarkEpisodeSheet'
 import { supabase } from '../../lib/supabase'
 import { POSTER_THUMB } from '../../lib/tmdb'
+
+const FEED_LAST_VISIT_KEY = 'myqueue_feed_last_visit'
 
 function getGreeting() {
   const h = new Date().getHours()
@@ -24,6 +28,15 @@ export function HomeScreen() {
   const { items } = useWatchlistContext()
   const toWatchCount = items.filter(i => i.status !== 'watched').length
   const { onDeck, loading } = useOnDeck()
+  const { events: feedEvents } = useFeed()
+  const [newFeedCount, setNewFeedCount] = useState(0)
+
+  useEffect(() => {
+    const lastVisit = localStorage.getItem(FEED_LAST_VISIT_KEY)
+    if (!lastVisit || feedEvents.length === 0) { setNewFeedCount(feedEvents.length); return }
+    const count = feedEvents.filter(e => new Date(e.created_at) > new Date(lastVisit)).length
+    setNewFeedCount(count)
+  }, [feedEvents])
   const { sheetOpen, sheetEntry, sheetEpisode, openQuickMark, closeSheet } = useQuickMark()
 
   const handleQuickMarkConfirm = async (rating?: 'loved' | 'liked' | 'disliked') => {
@@ -60,16 +73,21 @@ export function HomeScreen() {
         updates.current_season = sheetEpisode.season
         updates.current_episode = sheetEpisode.episode
       }
-      if (episodesSeen === 1) {
-        updates.status = 'watching'
-        await supabase.from('feed_events').insert({
-          user_id: user.id,
-          event_type: 'started_watching',
-          content_id: sheetEntry.content_id,
-          content_type: 'tv',
-          metadata: { title: sheetEntry.title },
-        })
-      }
+      if (episodesSeen === 1) updates.status = 'watching'
+
+      await supabase.from('feed_events').insert({
+        user_id: user.id,
+        event_type: 'marked_watched',
+        content_id: sheetEntry.content_id,
+        content_type: 'tv',
+        metadata: {
+          title: sheetEntry.title,
+          season: sheetEpisode.season,
+          episode: sheetEpisode.episode,
+          ...(rating ? { rating } : {}),
+        },
+      })
+
       await supabase.from('watchlist_items').update(updates).eq('id', sheetEntry.id)
     }
     closeSheet()
@@ -121,7 +139,7 @@ export function HomeScreen() {
           style={{ background: '#16161f', border: '1px solid rgba(255,255,255,0.07)' }}
         >
           <p style={{ color: 'rgba(240,240,245,0.5)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.7px', textTransform: 'uppercase' }}>Feed</p>
-          <p style={{ color: '#f0f0f5', fontSize: '2rem', fontWeight: 800, lineHeight: 1.1, marginTop: '0.25rem' }}>—</p>
+          <p style={{ color: '#f0f0f5', fontSize: '2rem', fontWeight: 800, lineHeight: 1.1, marginTop: '0.25rem' }}>{newFeedCount || '—'}</p>
           <p style={{ color: 'rgba(240,240,245,0.5)', fontSize: '0.8125rem', marginTop: '0.25rem' }}>new updates</p>
         </button>
       </div>

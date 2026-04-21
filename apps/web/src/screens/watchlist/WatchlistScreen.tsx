@@ -9,7 +9,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useQuickMark } from '../../hooks/useQuickMark'
 import { getEpisodes, airedEpisodesInSeason, nextUnreleasedAirDay, allReleasedInSeason } from '../../lib/tvmazeCache'
 import type { WatchlistEntry } from '../../hooks/useWatchlist'
-import type { Rating } from '../../../../packages/types'
+type Rating = 'loved' | 'liked' | 'disliked'
 
 function PosterPlaceholder() {
   return (
@@ -134,16 +134,21 @@ export function WatchlistScreen() {
         updates.current_season = sheetEpisode.season
         updates.current_episode = sheetEpisode.episode
       }
-      if (isFirst) {
-        updates.status = 'watching'
-        await supabase.from('feed_events').insert({
-          user_id: user.id,
-          event_type: 'started_watching',
-          content_id: sheetEntry.content_id,
-          content_type: 'tv',
-          metadata: { title: sheetEntry.title },
-        })
-      }
+      if (isFirst) updates.status = 'watching'
+
+      await supabase.from('feed_events').insert({
+        user_id: user.id,
+        event_type: 'marked_watched',
+        content_id: sheetEntry.content_id,
+        content_type: 'tv',
+        metadata: {
+          title: sheetEntry.title,
+          season: sheetEpisode.season,
+          episode: sheetEpisode.episode,
+          ...(rating ? { rating } : {}),
+        },
+      })
+
       await supabase.from('watchlist_items').update(updates).eq('id', sheetEntry.id)
     }
 

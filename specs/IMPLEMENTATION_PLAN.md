@@ -685,15 +685,15 @@ theme: {
 ### Phase 12: Rating System (Polish)
 
 **Goal:** Ratings flow is complete — prompt on watched, visible on Detail and Watchlist, editable.  
-**Status:** [ ] Not started
+**Status:** [x] Complete
 
 #### Steps
-- [ ] 12.1 Rating sheet already built in Phase 9. Verify it appears after all "watched" triggers (mark watched button, finishing all episodes).
-- [ ] 12.2 Show current rating on Detail page "My Rating" buttons (highlight active option)
-- [ ] 12.3 Allow changing rating: tapping a different option updates `ratings` row (`updated_at`)
-- [ ] 12.4 Allow removing rating: long-press or a "Remove rating" option
-- [ ] 12.5 RatingBadge on Watched tab list rows should show user's rating
-- [ ] 12.6 Log feed event when rating is first set (include `metadata.rating`)
+- [x] 12.1 Rating sheet already built in Phase 9. Verify it appears after all "watched" triggers (mark watched button, finishing all episodes).
+- [x] 12.2 Show current rating on Detail page "My Rating" buttons (highlight active option)
+- [x] 12.3 Allow changing rating: tapping a different option updates `ratings` row (`updated_at`)
+- [x] 12.4 Allow removing rating: tap active rating button again to toggle off
+- [x] 12.5 RatingBadge on Watched tab list rows should show user's rating
+- [x] 12.6 Log feed event when rating is first set (include `metadata.rating`) — updates metadata on existing marked_watched/finished_show feed event
 - [ ] 12.7 Verify: rate → badge appears → change rating → badge updates → remove → badge gone
 
 ---
@@ -701,23 +701,16 @@ theme: {
 ### Phase 13: Feed Screen
 
 **Goal:** Feed shows real chronological activity from mutual friends.  
-**Status:** [ ] Not started
+**Status:** [x] Complete
 
 #### Steps
-- [ ] 13.1 Create `hooks/useFeed.ts`:
-  - Query `feed_events` — Supabase RLS automatically returns only mutual friends' events
-  - Order by `created_at desc`
-  - Join with `profiles` for avatar/name (or fetch separately)
-- [ ] 13.2 Build `screens/feed/FeedScreen.tsx` with activity list
-- [ ] 13.3 Each row: `components/FeedRow.tsx` — avatar circle (initials + gradient), "[Name] [action text] [content title]", optional RatingBadge, relative timestamp ("2h ago", "yesterday")
-- [ ] 13.4 Action text mapping:
-  - `added_to_watchlist` → "added [title] to their list"
-  - `started_watching` → "started watching [title]"
-  - `marked_watched` → "watched [title]"
-  - `finished_show` → "finished [title]"
-- [ ] 13.5 Tapping any row → Detail page for that content
-- [ ] 13.6 Empty state: "Add some friends to see their activity" with friend code CTA
-- [ ] 13.7 Update Home screen "Feed" shortcut card count to show unread events (events since last Feed visit — use localStorage timestamp)
+- [x] 13.1 Create `hooks/useFeed.ts`
+- [x] 13.2 Build `screens/feed/FeedScreen.tsx` with activity list
+- [x] 13.3 Avatar circle (initials + gradient), action text, optional RatingBadge, relative timestamp — inline in FeedScreen
+- [x] 13.4 Action text mapping for all four event types
+- [x] 13.5 Tapping any row → Detail page for that content
+- [x] 13.6 Empty state: "Nothing here yet — Add friends to see their activity"
+- [x] 13.7 Home screen "Feed" card shows unread count via localStorage timestamp
 - [ ] 13.8 Verify: two test accounts as mutual friends → actions appear in each other's Feed
 
 ---
@@ -725,20 +718,20 @@ theme: {
 ### Phase 14: Friends System
 
 **Goal:** Users can send and accept friend requests via friend code. Mutual friendship model.  
-**Status:** [ ] Not started
+**Status:** [x] Complete
 
 #### Steps
-- [ ] 14.1 Create `hooks/useFriends.ts`:
+- [x] 14.1 Create `hooks/useFriends.ts`:
   - `fetchFriends(userId)` — query accepted friendships, join profiles
   - `fetchPendingRequests(userId)` — query pending friendships where `recipient_id = userId`
   - `sendRequest(friendCode)` — look up profile by `friend_code`, insert friendship with `status: 'pending'`
   - `acceptRequest(friendshipId)` — update `status` to `accepted`
   - `removeFriend(friendshipId)` — delete row
-- [ ] 14.2 Profile screen: render friends list with avatars + names. Tapping a friend → Friend Profile page.
-- [ ] 14.3 "+ Add Friend" button → inline panel: 6-char monospace input (uppercase, alphanumeric), "Add" button
-- [ ] 14.4 Show error if friend code not found or already friends
-- [ ] 14.5 Pending requests section: incoming requests show with "Accept" / "Decline" buttons
-- [ ] 14.6 Friends count in stats row (accepted only)
+- [x] 14.2 Profile screen: render friends list with avatars + names. Tapping a friend → Friend Profile page.
+- [x] 14.3 "+ Add Friend" button → inline panel: 6-char monospace input (uppercase, alphanumeric), "Add" button
+- [x] 14.4 Show error if friend code not found or already friends
+- [x] 14.5 Pending requests section: incoming requests show with "Accept" / "Decline" buttons
+- [x] 14.6 Friends count in stats row (accepted only)
 - [ ] 14.7 Verify: user A sends request to user B via B's code → B sees pending → B accepts → both see each other in friends list → each can see the other's feed events
 
 ---
@@ -746,51 +739,49 @@ theme: {
 ### Phase 15: Friend Profile Pages
 
 **Goal:** Tapping a friend in friends list navigates to their profile page.  
-**Status:** [ ] Not started
+**Status:** [x] Complete — pages are fully public (no auth required), shareable links
 
 #### Steps
-- [ ] 15.1 Create `screens/friend-profile/FriendProfileScreen.tsx`, receives `id` param
-- [ ] 15.2 Fetch friend's profile + their watchlist items (RLS permits mutual friend access)
-- [ ] 15.3 Back button, centered avatar + name, @username
-- [ ] 15.4 Stats row: Shows watched count · Movies watched count
-- [ ] 15.5 "Currently Watching" section: TV show cards with progress "S1 E9 of 10" (use `episodes_seen` / `total_episodes`)
-- [ ] 15.6 "Recently Watched" section: horizontal poster scroll, each poster with RatingBadge overlay (their rating)
-- [ ] 15.7 Poster images via TMDB (need `content_id` + TMDB config for poster URLs)
-- [ ] 15.8 Tapping any item → Detail page (user can see friends' ratings on Detail page's "Friends' Ratings" section)
+- [x] 15.1 Create `screens/friend-profile/FriendProfileScreen.tsx`, receives `id` param
+- [x] 15.2 Fetch friend's profile + their watchlist items (public RLS via migration 003)
+- [x] 15.3 Back button, centered avatar + name, @username
+- [x] 15.4 Stats row: Shows watched count · Movies watched count · Watching count
+- [x] 15.5 "Watching" section: current watchlist cards with network badge + progress
+- [x] 15.6 "Recently Watched" section: grouped by show, episodes listed with S/E labels + per-episode ratings; show-level rating badge on group header
+- [x] 15.7 Poster images via TMDB
+- [ ] 15.8 Tapping any item → Detail page
 - [ ] 15.9 Verify: friend's watched content and progress visible; ratings shown correctly
 
 ---
 
 ### Phase 16: Profile Screen (Complete)
 
-**Goal:** Profile screen shows real stats, friend code, friends list, and accent color picker.  
-**Status:** [ ] Not started
+**Goal:** Profile screen shows real stats, friend code, and friends list.  
+**Status:** [x] Complete — built as part of Phase 14; accent color picker removed from scope
 
 #### Steps
-- [ ] 16.1 Complete `screens/profile/ProfileScreen.tsx` with real data from Supabase
-- [ ] 16.2 Avatar: gradient circle using accent color, user initials
-- [ ] 16.3 Friend code: large display, accent color, letter-spacing, tap to copy to clipboard (show "Copied!" toast)
-- [ ] 16.4 Stats: query counts — TV shows watched, movies watched, friends
-- [ ] 16.5 Friends list: from `useFriends`, tap → Friend Profile
-- [ ] 16.6 Pending incoming requests badge/section
-- [ ] 16.7 Accent color picker: 3 swatches (amber / indigo / teal). Selecting updates `profiles.accent_color` and applies globally.
-- [ ] 16.8 Sign out button (bottom of screen, destructive style)
-- [ ] 16.9 TMDB + TVMaze attribution text/links (footer of this screen or About section)
-- [ ] 16.10 Verify: all counts correct, friend code copies, accent color change persists
+- [x] 16.1 Complete `screens/profile/ProfileScreen.tsx` with real data from Supabase
+- [x] 16.2 Avatar: gradient circle, user initials
+- [x] 16.3 Friend code: large display, tap to copy to clipboard
+- [x] 16.4 Copy profile link button
+- [x] 16.5 Friends list: from `useFriends`, tap → Friend Profile
+- [x] 16.6 Pending incoming requests with Accept / Decline
+- [x] 16.7 Sign out button (bottom of screen, destructive style)
+- ~~16.8 Accent color picker~~ — removed from scope
 
 ---
 
 ### Phase 17: PWA Configuration
 
 **Goal:** App is installable on mobile home screen and works offline for cached content.  
-**Status:** [ ] Not started
+**Status:** [x] Complete
 
 #### Steps
-- [ ] 17.1 Add `vite-plugin-pwa` to `apps/web`
-- [ ] 17.2 Create `apps/web/public/manifest.json`: name "MyQueue", short_name "MyQueue", theme_color `#0d0d14`, background_color `#0d0d14`, display `standalone`, icons (192px and 512px)
-- [ ] 17.3 Configure service worker via `vite-plugin-pwa` — cache static assets, precache shell
-- [ ] 17.4 Add app icons (generate from a simple icon if no design asset available)
-- [ ] 17.5 Add iOS meta tags in `index.html`: `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`
+- [x] 17.1 Add `vite-plugin-pwa` to `apps/web`
+- [x] 17.2 Manifest generated via VitePWA plugin: name "MyQueue", theme `#0d0d14`, display `standalone`
+- [x] 17.3 Service worker via `vite-plugin-pwa` — precaches 21 entries; TMDB images cached CacheFirst 7d; Supabase API NetworkFirst
+- [x] 17.4 Icons generated via `@vite-pwa/assets-generator` from `public/icon.svg` (64, 192, 512, maskable, apple-touch-icon)
+- [x] 17.5 iOS meta tags in `index.html`: `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style: black-translucent`, `apple-mobile-web-app-title`
 - [ ] 17.6 Verify: Lighthouse PWA audit passes, app installable on iOS Safari and Chrome Android
 
 ---
@@ -812,8 +803,8 @@ Record completed phases here as work proceeds.
 | 9 — Data Layer | Complete (pending verify) | useWatchlist, WatchlistContext, RatingSheet, real data in all screens |
 | 10 — On Today | Complete (pending verify) | useOnToday with session cache, real TVMaze schedule cross-referenced against watchlist |
 | 11 — Episode Tracking | Complete (pending verify) | Collapsible season/episode list on Detail, useEpisodeProgress, auto status transitions |
-| 12 — Ratings Polish | Not started | |
-| 13 — Feed | Not started | |
+| 12 — Ratings Polish | Complete (pending verify) | Load existing rating on mount, toggle-to-remove, feed event metadata updated |
+| 13 — Feed | Complete (pending verify) | useFeed hook, FeedScreen with avatars/actions/timestamps, Home count via localStorage |
 | 14 — Friends System | Not started | |
 | 15 — Friend Profiles | Not started | |
 | 16 — Profile Screen | Not started | |

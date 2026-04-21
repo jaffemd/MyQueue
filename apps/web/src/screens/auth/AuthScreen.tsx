@@ -5,6 +5,7 @@ export function AuthScreen() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
   const [username, setUsername] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -27,7 +28,7 @@ export function AuthScreen() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { username } },
+          options: { data: { username, full_name: name.trim() || username } },
         })
         if (error) throw error
       } else {
@@ -78,20 +79,36 @@ export function AuthScreen() {
         {/* Email / password form */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           {mode === 'signup' && (
-            <input
-              type="text"
-              placeholder="Username"
-              value={username}
-              onChange={e => setUsername(e.target.value)}
-              required
-              autoCapitalize="none"
-              className="w-full px-4 py-3.5 rounded-xl text-sm outline-none"
-              style={{
-                background: '#16161f',
-                border: '1px solid rgba(255,255,255,0.07)',
-                color: '#f0f0f5',
-              }}
-            />
+            <>
+              <input
+                type="text"
+                placeholder="Name"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                required
+                autoCapitalize="words"
+                className="w-full px-4 py-3.5 rounded-xl text-sm outline-none"
+                style={{
+                  background: '#16161f',
+                  border: '1px solid rgba(255,255,255,0.07)',
+                  color: '#f0f0f5',
+                }}
+              />
+              <input
+                type="text"
+                placeholder="Username"
+                value={username}
+                onChange={e => setUsername(e.target.value)}
+                required
+                autoCapitalize="none"
+                className="w-full px-4 py-3.5 rounded-xl text-sm outline-none"
+                style={{
+                  background: '#16161f',
+                  border: '1px solid rgba(255,255,255,0.07)',
+                  color: '#f0f0f5',
+                }}
+              />
+            </>
           )}
           <input
             type="email"

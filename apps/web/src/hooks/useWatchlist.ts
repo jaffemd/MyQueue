@@ -165,6 +165,45 @@ export function useWatchlist() {
       rating,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id,content_id,content_type' })
+
+    // Update most recent watched feed event metadata to include rating
+    const { data: events } = await supabase
+      .from('feed_events')
+      .select('id, metadata')
+      .eq('user_id', user.id)
+      .eq('content_id', contentId)
+      .eq('content_type', contentType)
+      .in('event_type', ['marked_watched', 'finished_show'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+    if (events && events.length > 0) {
+      await supabase.from('feed_events')
+        .update({ metadata: { ...(events[0].metadata as object), rating } })
+        .eq('id', events[0].id)
+    }
+  }
+
+  const removeRating = async (contentId: string, contentType: 'movie' | 'tv') => {
+    if (!user) return
+    await supabase.from('ratings')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('content_id', contentId)
+      .eq('content_type', contentType)
+    // Clear rating from feed event metadata too
+    const { data: events } = await supabase
+      .from('feed_events')
+      .select('id, metadata')
+      .eq('user_id', user.id)
+      .eq('content_id', contentId)
+      .eq('content_type', contentType)
+      .in('event_type', ['marked_watched', 'finished_show'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+    if (events && events.length > 0) {
+      const { rating: _removed, ...rest } = events[0].metadata as Record<string, unknown>
+      await supabase.from('feed_events').update({ metadata: rest }).eq('id', events[0].id)
+    }
   }
 
   const getRating = async (contentId: string, contentType: 'movie' | 'tv') => {
@@ -182,5 +221,5 @@ export function useWatchlist() {
   const isInWatchlist = (contentId: string, contentType: 'movie' | 'tv') =>
     items.find(i => i.content_id === String(contentId) && i.content_type === contentType) ?? null
 
-  return { items, loading, addItem, markWatched, removeItem, updateProgress, saveRating, getRating, isInWatchlist, refresh: fetch }
+  return { items, loading, addItem, markWatched, removeItem, updateProgress, saveRating, removeRating, getRating, isInWatchlist, refresh: fetch }
 }

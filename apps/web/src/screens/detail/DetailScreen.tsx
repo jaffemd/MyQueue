@@ -4,7 +4,7 @@ import { tmdb, POSTER_BASE } from '../../lib/tmdb'
 import { useWatchlistContext } from '../../hooks/WatchlistContext'
 import { useEpisodeProgress } from '../../hooks/useEpisodeProgress'
 import { RatingSheet } from '../../components/RatingSheet'
-import { getEpisodes, airedEpisodesInSeason } from '../../lib/tvmazeCache'
+import { getEpisodes } from '../../lib/tvmazeCache'
 import type { TVMazeEpisode } from '../../lib/tvmazeCache'
 
 interface TMDBDetail {
@@ -18,6 +18,7 @@ interface TMDBDetail {
   first_air_date?: string
   runtime?: number
   number_of_seasons?: number
+  number_of_episodes?: number
   vote_average: number
   genres: { id: number; name: string }[]
   credits: {
@@ -44,15 +45,19 @@ export function DetailScreen() {
   const [currentRating, setCurrentRating] = useState<'loved' | 'liked' | 'disliked' | null>(null)
   const [tvEpisodes, setTvEpisodes] = useState<TVMazeEpisode[]>([])
   const [openSeasons, setOpenSeasons] = useState<Set<number>>(new Set())
-  const { addItem, markWatched, saveRating, isInWatchlist } = useWatchlistContext()
-  const { isWatched, getEpisodeRating, markEpisodeWatched, rateEpisode, unmarkEpisode, watchlistEntry: epWatchlistEntry } =
+  const { addItem, markWatched, saveRating, removeRating, getRating, isInWatchlist } = useWatchlistContext()
+  const { isWatched, getEpisodeRating, markEpisodeWatched, rateEpisode, unmarkEpisode } =
     useEpisodeProgress(detail ? String(detail.id) : undefined)
+
+  useEffect(() => {
+    if (!id || !type) return
+    getRating(id, type as 'movie' | 'tv').then(r => setCurrentRating(r))
+  }, [id, type])
 
   useEffect(() => {
     if (!id || !type) return
     setLoading(true)
     setDetail(null)
-    setCurrentRating(null)
     setTvEpisodes([])
     setOpenSeasons(new Set())
     const fetch = type === 'movie' ? tmdb.movie(Number(id)) : tmdb.tv(Number(id))
@@ -89,6 +94,10 @@ export function DetailScreen() {
       totalEpisodes: null,
       airDay: null,
       posterPath: detail.poster_path,
+      currentSeason: type === 'tv' ? 1 : null,
+      currentEpisode: null,
+      seasonEpisodeCount: null,
+      totalSeasons: detail.number_of_seasons ?? null,
     })
   }
 
@@ -100,8 +109,13 @@ export function DetailScreen() {
 
   const handleRate = async (rating: 'loved' | 'liked' | 'disliked') => {
     if (!detail || !type) return
-    await saveRating(String(detail.id), type as 'movie' | 'tv', rating)
-    setCurrentRating(rating)
+    if (currentRating === rating) {
+      await removeRating(String(detail.id), type as 'movie' | 'tv')
+      setCurrentRating(null)
+    } else {
+      await saveRating(String(detail.id), type as 'movie' | 'tv', rating)
+      setCurrentRating(rating)
+    }
     setRatingSheetOpen(false)
   }
 
@@ -348,10 +362,9 @@ export function DetailScreen() {
             })}
           </div>
         </div>
-      </div>
 
-        {/* Episode list for TV shows */}
-        {type === 'tv' && tvEpisodes.length > 0 && (() => {
+      {/* Episode list for TV shows */}
+      {type === 'tv' && tvEpisodes.length > 0 && (() => {
           const today = new Date().toISOString().slice(0, 10)
           const seasons = [...new Set(tvEpisodes.map(e => e.season))].filter(s => s > 0).sort((a, b) => a - b)
           return (
@@ -415,7 +428,9 @@ export function DetailScreen() {
                                       markEpisodeWatched(
                                         String(ep.id), ep.season, ep.number ?? 0,
                                         detail?.['number_of_episodes'] ?? null,
-                                        () => setRatingSheetOpen(true)
+                                        () => setRatingSheetOpen(true),
+                                        undefined,
+                                        ep.name
                                       )
                                     }
                                   }}
@@ -477,6 +492,7 @@ export function DetailScreen() {
             </div>
           )
         })()}
+      </div>
 
       <RatingSheet
         open={ratingSheetOpen}

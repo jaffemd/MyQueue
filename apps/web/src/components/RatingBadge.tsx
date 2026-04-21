@@ -1,4 +1,4 @@
-import type { Rating } from '../../../packages/types'
+type Rating = 'loved' | 'liked' | 'disliked'
 
 const EMOJI: Record<Rating, string> = {
   loved: '👍👍',

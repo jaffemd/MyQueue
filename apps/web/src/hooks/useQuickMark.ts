@@ -8,7 +8,7 @@ import type { EpisodeToMark } from '../components/MarkEpisodeSheet'
 
 export function useQuickMark() {
   const { user } = useAuth()
-  const { items } = useWatchlistContext()
+  const { items: _items } = useWatchlistContext()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [sheetEntry, setSheetEntry] = useState<WatchlistEntry | null>(null)
   const [sheetEpisode, setSheetEpisode] = useState<EpisodeToMark | null>(null)

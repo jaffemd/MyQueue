@@ -14,7 +14,7 @@ export interface EpisodeProgressEntry {
 
 export function useEpisodeProgress(tmdbShowId: string | undefined) {
   const { user } = useAuth()
-  const { items, markWatched, saveRating } = useWatchlistContext()
+  const { items } = useWatchlistContext()
   const [progress, setProgress] = useState<EpisodeProgressEntry[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -47,7 +47,8 @@ export function useEpisodeProgress(tmdbShowId: string | undefined) {
     episodeNumber: number,
     totalEpisodesInShow: number | null,
     onFinished?: () => void,
-    rating?: 'loved' | 'liked' | 'disliked'
+    rating?: 'loved' | 'liked' | 'disliked',
+    episodeTitle?: string
   ) => {
     if (!user || !tmdbShowId || !watchlistEntry) return
 
@@ -82,16 +83,7 @@ export function useEpisodeProgress(tmdbShowId: string | undefined) {
       updates.current_episode = episodeNumber
     }
 
-    if (isFirstEver) {
-      updates.status = 'watching'
-      await supabase.from('feed_events').insert({
-        user_id: user.id,
-        event_type: 'started_watching',
-        content_id: tmdbShowId,
-        content_type: 'tv',
-        metadata: { title: watchlistEntry.title },
-      })
-    }
+    if (isFirstEver) updates.status = 'watching'
 
     if (allDone) {
       updates.status = 'watched'
@@ -103,6 +95,20 @@ export function useEpisodeProgress(tmdbShowId: string | undefined) {
         metadata: { title: watchlistEntry.title },
       })
       onFinished?.()
+    } else {
+      await supabase.from('feed_events').insert({
+        user_id: user.id,
+        event_type: 'marked_watched',
+        content_id: tmdbShowId,
+        content_type: 'tv',
+        metadata: {
+          title: watchlistEntry.title,
+          season: seasonNumber,
+          episode: episodeNumber,
+          episode_title: episodeTitle ?? null,
+          ...(rating ? { rating } : {}),
+        },
+      })
     }
 
     await supabase
